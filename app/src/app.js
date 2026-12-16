@@ -42,7 +42,7 @@ const elements = Object.fromEntries([
   "recipes-view", "recipes-path-label", "recipe-search-input", "recipe-list", "recipe-form", "recipe-title-input", "recipe-ingredients-input", "recipe-preparation-input", "new-recipe-button", "save-recipe-button", "delete-recipe-button", "recipe-save-state", "recipes-layout",
   "ninjutsu-view", "ninjutsu-path-label", "ninjutsu-search-input", "ninjutsu-stats", "ninjutsu-categories", "ninjutsu-result-list", "ninjutsu-result-count", "ninjutsu-detail", "ninjutsu-empty", "ninjutsu-document", "ninjutsu-document-category", "ninjutsu-document-title", "ninjutsu-document-path", "ninjutsu-document-content", "open-ninjutsu-note-button", "new-training-button",
   "buscyl-view", "buscyl-frame",
-  "ninjutsu-tab-program", "ninjutsu-tab-training", "ninjutsu-tab-students", "ninjutsu-tab-library", "ninjutsu-program-panel", "ninjutsu-training-panel", "ninjutsu-students-panel", "ninjutsu-library-panel", "program-today-button", "program-week-list",
+  "ninjutsu-tab-program", "ninjutsu-tab-grades", "ninjutsu-tab-training", "ninjutsu-tab-students", "ninjutsu-tab-library", "ninjutsu-program-panel", "ninjutsu-grades-panel", "ninjutsu-training-panel", "ninjutsu-students-panel", "ninjutsu-library-panel", "ninjutsu-grade-select", "ninjutsu-grade-pages", "ninjutsu-grade-document", "ninjutsu-grade-link", "program-today-button", "program-week-list",
   "program-session", "program-session-badges", "program-session-title", "program-session-meta", "program-edit-button", "program-reset-button", "program-export-button", "program-export-state", "program-session-body", "program-word", "program-word-input", "program-word-text", "program-word-history", "program-notices-input", "program-notes-input", "program-save-adjustments-button", "program-adjustments-state", "timer-notices", "program-start-button", "program-start-label",
   "program-attendance", "program-attendance-summary", "program-attendance-list", "program-attendance-empty", "program-all-present-button", "program-manage-students-button",
   "student-form", "student-name-input", "student-grade-input", "student-import-button", "student-import-input", "student-count", "student-list", "student-detail", "student-detail-empty", "student-detail-content", "attendance-history", "attendance-history-summary", "attendance-history-table",
@@ -1567,7 +1567,7 @@ function handleAppsMenuKeydown(event) {
 }
 
 function setNinjutsuTab(tab) {
-  state.ninjutsuTab = ["program", "training", "students", "library"].includes(tab) ? tab : "program";
+  state.ninjutsuTab = ["program", "grades", "training", "students", "library"].includes(tab) ? tab : "program";
   renderNinjutsu();
   if (state.ninjutsuTab === "library") requestAnimationFrame(() => elements["ninjutsu-search-input"].focus());
   else if (state.ninjutsuTab === "program") scrollSelectedSessionIntoView();
@@ -1576,6 +1576,7 @@ function setNinjutsuTab(tab) {
 function renderNinjutsuTabs() {
   const tabs = [
     ["program", elements["ninjutsu-tab-program"], elements["ninjutsu-program-panel"]],
+    ["grades", elements["ninjutsu-tab-grades"], elements["ninjutsu-grades-panel"]],
     ["training", elements["ninjutsu-tab-training"], elements["ninjutsu-training-panel"]],
     ["students", elements["ninjutsu-tab-students"], elements["ninjutsu-students-panel"]],
     ["library", elements["ninjutsu-tab-library"], elements["ninjutsu-library-panel"]]
@@ -1586,6 +1587,21 @@ function renderNinjutsuTabs() {
     tab.classList.toggle("active", active);
     tab.setAttribute("aria-selected", String(active));
   }
+}
+
+const KYU_PAGE_RANGES = Object.freeze({
+  9: [68, 68], 8: [69, 72], 7: [73, 75], 6: [76, 78],
+  5: [79, 81], 4: [82, 83], 3: [84, 85], 2: [86, 87], 1: [88, 89]
+});
+
+function renderKyuGrade() {
+  const grade = Number(elements["ninjutsu-grade-select"].value);
+  const [first, last] = KYU_PAGE_RANGES[grade];
+  const file = `./ninjutsu-grados/${grade}-kyu.pdf`;
+  elements["ninjutsu-grade-pages"].textContent = `Pág. ${first}${last === first ? "" : `–${last}`} del documento original`;
+  elements["ninjutsu-grade-document"].title = `Programa de ${grade}.º kyu, páginas originales ${first}${last === first ? "" : ` a ${last}`}`;
+  elements["ninjutsu-grade-document"].src = `${file}#view=FitH`;
+  elements["ninjutsu-grade-link"].href = file;
 }
 
 const SESSION_EDITS_KEY = `ninjutsuSessionEdits:${NINJUTSU_PROGRAM.id}`;
@@ -2664,9 +2680,10 @@ function bindEvents() {
     if (note) selectNote(note.id);
   });
   elements["new-training-button"].addEventListener("click", createTraining);
-  for (const tab of [elements["ninjutsu-tab-program"], elements["ninjutsu-tab-training"], elements["ninjutsu-tab-students"], elements["ninjutsu-tab-library"]]) {
+  for (const tab of [elements["ninjutsu-tab-program"], elements["ninjutsu-tab-grades"], elements["ninjutsu-tab-training"], elements["ninjutsu-tab-students"], elements["ninjutsu-tab-library"]]) {
     tab.addEventListener("click", () => setNinjutsuTab(tab.dataset.ninjutsuTab));
   }
+  elements["ninjutsu-grade-select"].addEventListener("change", renderKyuGrade);
   elements["student-form"].addEventListener("submit", addStudent);
   elements["student-import-button"].addEventListener("click", () => elements["student-import-input"].click());
   elements["student-import-input"].addEventListener("change", importStudentsFromExcel);
