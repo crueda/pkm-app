@@ -1602,6 +1602,7 @@ function renderKyuGrade() {
   elements["ninjutsu-grade-document"].title = `Programa de ${grade}.º kyu, páginas originales ${first}${last === first ? "" : ` a ${last}`}`;
   elements["ninjutsu-grade-document"].src = `${file}#view=FitH`;
   elements["ninjutsu-grade-link"].href = file;
+  elements["ninjutsu-grade-link"].download = `programa-${grade}-kyu.pdf`;
 }
 
 const SESSION_EDITS_KEY = `ninjutsuSessionEdits:${NINJUTSU_PROGRAM.id}`;
