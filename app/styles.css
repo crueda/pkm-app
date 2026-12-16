@@ -1952,6 +1952,16 @@ button:disabled,
 .ninjutsu-tab.active { border-bottom-color: var(--accent); color: var(--accent-strong); }
 .ninjutsu-panel[hidden] { display: none; }
 
+/* Ninjutsu · páginas originales del programa de grados */
+.grades-surface { max-width: 1220px; margin: 0 auto; }
+.grades-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.grades-heading h2 { margin: 4px 0 0; }
+.grades-picker { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.grades-picker select { min-width: 150px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; }
+.grades-pages { margin: 14px 0 8px; color: var(--text-muted); font-size: 13px; }
+.grades-document { display: block; width: 100%; height: min(78vh, 1050px); min-height: 520px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.grades-open { margin: 10px 0 0; font-size: 13px; }
+
 /* Ninjutsu · programación anual */
 .program-surface {
   --program-lunes: #2e4a7d;
